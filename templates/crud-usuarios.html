@@ -1,0 +1,155 @@
+{# templates/crud-usuarios.html #}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>CRUD - Usuarios</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+<style>
+/* pequeños ajustes (copiados de tu PHP) */
+.botones-filtros { margin-bottom: 10px; display:flex; gap:10px; justify-content:center; align-items:center; }
+#users-table { table-layout: fixed; width:100%; word-wrap:break-word; white-space:normal; }
+#users-table th, #users-table td { padding:4px; text-align:left; }
+
+/* Estilos específicos para mostrar la imagen en el header del CRUD */
+#header {
+  padding: 0;
+  margin: 0 0 20px 0;
+  background: none;
+  border-bottom: 3px solid #1E3A8A;
+  box-shadow: 0px 4px 15px rgba(0,0,0,0.2);
+  height: 200px;            /* misma altura que en tu CSS original */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+#header img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;        /* cubre todo el área, recortando si es necesario */
+  display: block;
+  border-radius: 0;        /* si quieres esquinas redondeadas cámbialo */
+}
+</style>
+</head>
+<body>
+<!-- Ahora el header muestra solo la imagen (coloca la imagen en static/img/header.png) -->
+<div id="header" aria-hidden="true">
+  <img src="{{ url_for('static', filename='img/logo.png') }}" alt="">
+</div>
+
+<div id="container">
+  <div id="left-sidebar">
+    {% for registro in all[:7] %}
+      <div class="record">
+        👤 {{ registro.nombre }} {{ registro.apellido_paterno }} {{ registro.apellido_materno }}<br>
+        📌 {{ registro.ocupacion }} • Grupo: {{ registro.grupo }}<br>
+        <small>Código: {{ registro.codigo }}</small>
+      </div>
+    {% endfor %}
+  </div>
+
+  <div id="content">
+    <h2 id="title">Gestión de Usuarios</h2>
+    {% if flash %}
+      <p><strong>{{ flash }}</strong></p>
+    {% endif %}
+
+    {% if show_form %}
+      <div id="form-container">
+        <h3>{{ 'Actualizar usuario' if editing else 'Crear nuevo usuario' }}</h3>
+        <form method="POST" action="{{ url_for('users.crud') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          {% if editing %}
+            <input type="hidden" name="orig_codigo" value="{{ form_data.codigo }}">
+          {% endif %}
+
+          <label>Código:</label><input type="text" name="codigo" required value="{{ form_data.codigo }}">
+          <label>Nombre:</label><input type="text" name="nombre" required value="{{ form_data.nombre }}">
+          <label>Apellido paterno:</label><input type="text" name="apellido_paterno" value="{{ form_data.apellido_paterno }}">
+          <label>Apellido materno:</label><input type="text" name="apellido_materno" value="{{ form_data.apellido_materno }}">
+          <label>Ocupación:</label><input type="text" name="ocupacion" value="{{ form_data.ocupacion }}">
+          <label>Semestre:</label><input type="text" name="semestre" value="{{ form_data.semestre }}">
+          <label>Grupo:</label><input type="text" name="grupo" value="{{ form_data.grupo }}">
+          <label>Turno:</label><input type="text" name="turno" value="{{ form_data.turno }}">
+          <label>Sexo:</label>
+          <select name="sexo">
+            <option value="">--Seleccione--</option>
+            <option value="masculino" {{ 'selected' if form_data.sexo=='masculino' else '' }}>Masculino</option>
+            <option value="femenino" {{ 'selected' if form_data.sexo=='femenino' else '' }}>Femenino</option>
+          </select>
+          <br><br>
+          {% if editing %}
+            <button type="submit" name="actualizar">Actualizar</button>
+            <a href="{{ url_for('users.crud') }}"><button type="button">Cancelar</button></a>
+          {% else %}
+            <button type="submit" name="crear">Crear</button>
+            <a href="{{ url_for('users.crud') }}"><button type="button">Cancelar</button></a>
+          {% endif %}
+        </form>
+      </div>
+    {% endif %}
+
+    <!-- filtros y botones -->
+    <form method="GET" action="{{ url_for('users.crud') }}">
+      <div class="botones-filtros">
+        <a href="{{ url_for('users.crud') }}?crear=1" class="generate-report">➕ Crear Usuario</a>
+        <button type="submit" class="generate-report">Aplicar filtros</button>
+        <a href="{{ url_for('users.crud') }}"><button type="button" class="generate-report">Limpiar filtros</button></a>
+      </div>
+
+      <div>
+        <table id="users-table">
+          <thead>
+            <tr>
+              {% for c in columns %}
+                <th>
+                  {{ c.replace('_',' ').title() }}<br>
+                  <input type="text" name="{{ c }}" value="{{ request.args.get(c,'') }}" placeholder="Filtrar" style="width:95%;">
+                </th>
+              {% endfor %}
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if not all %}
+              <tr><td colspan="{{ columns|length + 1 }}">No se encontraron registros.</td></tr>
+            {% else %}
+              {% for r in all %}
+                <tr>
+                  <td>{{ r.codigo }}</td>
+                  <td>{{ r.nombre }}</td>
+                  <td>{{ r.apellido_paterno }}</td>
+                  <td>{{ r.apellido_materno }}</td>
+                  <td>{{ r.ocupacion }}</td>
+                  <td>{{ r.semestre }}</td>
+                  <td>{{ r.grupo }}</td>
+                  <td>{{ r.turno }}</td>
+                  <td>{{ r.sexo }}</td>
+                  <td>
+                    <a href="{{ url_for('users.crud') }}?editar={{ r.codigo }}">✏ Editar</a> |
+                    <a href="{{ url_for('users.crud') }}?eliminar={{ r.codigo }}" onclick="return confirm('¿Eliminar usuario {{ r.nombre | e }}?')">🗑 Eliminar</a>
+                  </td>
+                </tr>
+              {% endfor %}
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </form>
+
+  </div>
+
+  <div id="info-box">
+    <a href="{{ url_for('reporte.index') }}" class="generate-report">Generar Reporte</a>
+    <a href="{{ url_for('visitas.index') }}" class="generate-report">Registro de visitas</a>
+    <a href="{{ url_for('users.crud') }}" class="generate-report">Modificar usuarios</a>
+  </div>
+
+</div>
+
+<div id="footer">Sistema Biblioteca</div>
+</body>
+</html>

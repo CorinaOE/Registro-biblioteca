@@ -1,0 +1,301 @@
+body {
+    font-family: Arial, sans-serif;
+    background: #F4F4F4;
+    margin: 0;
+    padding: 0;
+    color: #333;
+}
+
+#container {
+    display: flex;
+    min-height: 100vh;
+}
+
+#sidebar, #left-sidebar, #info-box {
+    background: #EAEAEA;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 4px 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+#sidebar {
+    width: 20%;
+    text-align: center;
+    border-right: 3px solid #1E3A8A;
+}
+
+#left-sidebar {
+    width: 20%;
+    overflow-y: auto;
+    max-height: 500px;
+    display: flex;
+    flex-direction: column-reverse;
+}
+
+#left-sidebar .record {
+    padding: 10px;
+    border-bottom: 1px solid #1E3A8A;
+    background: white;
+    margin-bottom: 5px;
+    border-radius: 5px;
+    box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.2);
+}
+
+.sidebar-button {
+    display: block;
+    width: 100%;
+    padding: 15px;
+    margin: 10px 0;
+    border: 2px solid #1E3A8A;
+    background: white;
+    color: #1E3A8A;
+    font-weight: bold;
+    cursor: pointer;
+    border-radius: 10px;
+    box-shadow: 4px 4px 15px rgba(0, 0, 0, 0.2);
+}
+.generate-report {
+    display: block;
+    width: 100%;
+    padding: 15px;
+    margin: 10px 0;
+    border: 2px solid #1E3A8A;
+    background: white;
+    color: #1E3A8A;
+    font-weight: bold;
+    cursor: pointer;
+    border-radius: 10px;
+    box-shadow: 4px 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+#content {
+    width: 60%;
+    padding: 20px;
+    background: white;
+    border-radius: 10px;
+    margin: 20px auto;
+    color: #333;
+    border: 3px solid #1E3A8A;
+    text-align: center;
+    box-shadow: 5px 5px 20px rgba(0, 0, 0, 0.3);
+}
+
+#header {
+    text-align: center;
+    font-size: 24px;
+    font-weight: bold;
+    color: #1E3A8A;
+    padding: 15px;
+    background: white;
+    border-bottom: 3px solid #1E3A8A;
+    margin-bottom: 20px;
+    background-image: url('image.png');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    height: 200px;
+    width: 100%;
+    box-shadow: 0px 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+#title {
+    font-size: 28px;
+    font-weight: bold;
+    color: #FF8C00;
+    margin: 20px 0;
+}
+
+#form-container {
+    text-align: center;
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    border: 2px solid #FF8C00;
+    box-shadow: 5px 5px 20px rgba(255, 140, 0, 0.3);
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin-top: 10px;
+    color: #1E3A8A;
+}
+
+select {
+    width: 80%;
+    padding: 10px;
+    margin: 10px 0;
+    border-radius: 5px;
+    border: 2px solid #FF8C00;
+    background: white;
+    color: #333;
+    box-shadow: 3px 3px 15px rgba(0, 0, 0, 0.2);
+}
+
+#info-box {
+    width: 20%;
+    text-align: center;
+    font-weight: bold;
+    color: #333;
+    border: 3px solid #FF8C00;
+    box-shadow: 5px 5px 20px rgba(255, 140, 0, 0.3);
+}
+
+#footer {
+    text-align: center;
+    padding: 10px;
+    background: white;
+    color: #1E3A8A;
+    margin-top: 20px;
+    border-top: 3px solid #FF8C00;
+    box-shadow: 0px -2px 15px rgba(0, 0, 0, 0.2);
+}
+/* === Parche: estilos de botones visibles y coherentes === */
+
+/* Asegurar que enlaces con class generate-report se comporten como botones */
+a.generate-report,
+button.generate-report,
+input.generate-report[type="submit"],
+.generate-report {
+    display: inline-block;         /* inline-block para poder usar padding y width si hace falta */
+    width: 100%;                   /* en sidebars quieres ancho completo; si no, cambia a auto */
+    box-sizing: border-box;
+    padding: 12px 14px;
+    margin: 6px 0;
+    border: 2px solid #1E3A8A;
+    background: #ffffff;
+    color: #1E3A8A;
+    font-weight: 700;
+    text-decoration: none;
+    text-align: center;
+    cursor: pointer;
+    border-radius: 10px;
+    box-shadow: 4px 4px 15px rgba(0,0,0,0.12);
+    transition: all .12s ease;
+}
+
+/* Si quieres que en algunos lugares no ocupen todo el ancho, usar width:auto en línea */
+#info-box a.generate-report { width: 100%; } /* deja visible en info-box */
+
+/* Hover / focus accesible */
+a.generate-report:hover,
+button.generate-report:hover,
+a.generate-report:focus,
+button.generate-report:focus,
+.generate-report:focus {
+    background: #1E3A8A;
+    color: #ffffff;
+    transform: translateY(-1px);
+    outline: none;
+}
+
+/* Asegurar que botones nativos lucen igual (formularios) */
+button,
+input[type="submit"],
+input[type="button"] {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    border-radius: 8px;
+}
+
+/* Aplicar estilo de "generate-report" por defecto a botones dentro del info-box
+   (si no quieres que todos los botones hereden esto, quita esta regla) */
+#info-box a.generate-report,
+#info-box button,
+#info-box input[type="button"],
+#info-box input[type="submit"] {
+    display:block;
+    width:100%;
+}
+
+/* Pequeños ajustes visuales para la tabla (discreto, no rompe tu tema) */
+#users-table thead th {
+    background: #1E3A8A;
+    color: #fff;
+    padding: 10px;
+    text-align: left;
+}
+#users-table tbody td {
+    padding: 8px 10px;
+    border-bottom: 1px solid #e6e6e6;
+}
+#users-table tbody tr:nth-child(even) { background: #fafafa; }
+#users-table tbody tr:hover { background: #fff7e6; }
+
+/* Asegura que elementos no queden ocultos por z-index (raro, pero ayuda) */
+#info-box, #left-sidebar, #content { position: relative; z-index: 1; }
+
+/* -----------------------------
+   Parche específico para #info-box
+   ----------------------------- */
+
+/* Asegura que los anchors dentro de #info-box con la clase se comporten como botones */
+#info-box a.generate-report,
+#info-box a.generate-report:link,
+#info-box a.generate-report:visited,
+#info-box button.generate-report,
+#info-box input.generate-report[type="button"],
+#info-box input.generate-report[type="submit"] {
+    display: block;                 /* ocupar ancho completo dentro del info-box */
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    margin: 8px 0;
+    border: 2px solid #1E3A8A;
+    background: #ffffff;
+    color: #1E3A8A;
+    font-weight: 700;
+    text-decoration: none;
+    text-align: center;
+    cursor: pointer;
+    border-radius: 10px;
+    box-shadow: 4px 4px 15px rgba(0,0,0,0.12);
+    transition: all .12s ease;
+    line-height: 1.2;
+    font-size: 14px;
+}
+
+/* Estados: hover / focus / active */
+#info-box a.generate-report:hover,
+#info-box a.generate-report:focus,
+#info-box button.generate-report:hover,
+#info-box button.generate-report:focus {
+    background: #1E3A8A;
+    color: #ffffff;
+    transform: translateY(-1px);
+    outline: none;
+}
+
+/* Evitar que reglas globales de <a> cambien color o subrayado */
+#info-box a.generate-report {
+    -webkit-text-decoration-skip: none;
+    text-decoration: none;
+}
+
+/* Asegura que inputs y botones dentro del info-box hereden el mismo diseño */
+#info-box button,
+#info-box input[type="button"],
+#info-box input[type="submit"] {
+    font-weight: 700;
+    cursor: pointer;
+}
+
+/* Si por alguna razón otra regla sigue ganando, esta variante con mayor especificidad (sin !important) */
+#info-box a.generate-report,
+#info-box button.generate-report {
+    /* nada adicional aquí, la repetición aumenta la prioridad frente a reglas simples */
+}
+
+/* (Opcional) fallback JS: si tras esto aún no se ve, ejecuta el siguiente script en consola para comprobar estilos */
+/*
+document.querySelectorAll('#info-box .generate-report').forEach(el=>{
+    console.log('Comprobando generate-report:', el, getComputedStyle(el).display, getComputedStyle(el).backgroundColor);
+});
+*/
+---
+
+Perfecto — respond to user: confirm CSS added and give steps: ensure file saved, link in base.html exists, clear cache, run app, check in browser DevTools network for styles.css 200, if 404 show command to list file. Provide exact commands to check existence using PowerShell dir and python snippet to check static file served? We can instruct to open e.g. http://127.0.0.1:5000/static/css/styles.css — check it displays. Suggest if path different set Flask static_folder, but earlier app.py sets static_folder="static" if optional option used. Provide steps to force reload Ctrl+F5. Offer to produce base.html if necessary but user said CSS must be this. Keep concise.
+
+/* OCULTAR NAV temporal/permanente */
+nav { display: none !important; }

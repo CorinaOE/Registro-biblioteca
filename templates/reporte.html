@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <title>Generar Reporte</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <style>
+    /* Estilos idénticos al CRUD para la imagen del header */
+    #header {
+      padding: 0;
+      margin: 0 0 20px 0;
+      background: none;
+      border-bottom: 3px solid #1E3A8A;
+      box-shadow: 0px 4px 15px rgba(0,0,0,0.2);
+      height: 200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    #header img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      border-radius: 0;
+    }
+
+    /* Pequeños ajustes locales para el formulario y la lista */
+    #left-sidebar .record { margin-bottom: 10px; }
+    #form-container label { display:block; margin-top:8px; }
+    #generate-report { margin-top: 12px; }
+    </style>
+</head>
+<body>
+
+<!-- Header idéntico al CRUD -->
+<div id="header" aria-hidden="true">
+  <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Logo">
+</div>
+
+<div id="container">
+    <div id="left-sidebar">
+        <h2>Últimos Registros</h2>
+        {% if registros %}
+            {% for registro in registros %}
+                <div class="record">
+                    👤 {{ registro.nombre }} {{ registro.apellido_paterno }} {{ registro.apellido_materno }} <br>
+                    📅 {{ registro.fecha }} {% if registro.hora %}⏰ {{ registro.hora }}{% endif %} <br>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="record">⚠️ No hay registros recientes.</div>
+        {% endif %}
+    </div>
+
+    <div id="content">
+        <h2 id="title">Generar Reporte</h2>
+
+        <!-- Formulario que POSTea a la misma ruta (reporte.index) -->
+        <form method="POST" action="{{ url_for('reporte.index') }}">
+            <div id="form-container">
+                <label for="fecha">Fecha:</label>
+                <input type="date" name="fecha" id="fecha" value="{{ request.form.get('fecha','') }}">
+
+                <label for="sexo">Sexo:</label>
+                <select name="sexo" id="sexo">
+                    <option value="">Seleccione</option>
+                    <option value="masculino" {% if request.form.get('sexo')=='masculino' %}selected{% endif %}>Masculino</option>
+                    <option value="femenino" {% if request.form.get('sexo')=='femenino' %}selected{% endif %}>Femenino</option>
+                </select>
+
+                <label for="semestre">Semestre:</label>
+                <input type="number" name="semestre" id="semestre" min="1" max="10" value="{{ request.form.get('semestre','') }}">
+
+                <label for="turno">Turno:</label>
+                <input type="text" name="turno" id="turno" value="{{ request.form.get('turno','') }}">
+
+                <label for="grupo">Grupo:</label>
+                <input type="text" name="grupo" id="grupo" value="{{ request.form.get('grupo','') }}">
+
+                <label for="ocupacion">Ocupación:</label>
+                <input type="text" name="ocupacion" id="ocupacion" value="{{ request.form.get('ocupacion','') }}">
+
+                <label for="mes">Mes:</label>
+                <select name="mes" id="mes">
+                    <option value="">Seleccione</option>
+                    {% for i in range(1,13) %}
+                        <option value="{{ i }}" {% if request.form.get('mes') == (i|string) %}selected{% endif %}>{{ i }}</option>
+                    {% endfor %}
+                </select>
+
+                <label for="anio">Año:</label>
+                <input type="number" name="anio" id="anio" min="2000" max="{{ now.year if now is defined else 9999 }}" value="{{ request.form.get('anio','') }}">
+
+                <label for="consulta">Consulta:</label>
+                <select name="consulta" id="consulta">
+                    <option value="">Seleccione</option>
+                    <option value="Juego" {% if request.form.get('consulta')=='Juego' %}selected{% endif %}>Juego</option>
+                    <option value="Computadora" {% if request.form.get('consulta')=='Computadora' %}selected{% endif %}>Computadora</option>
+                    <option value="Consulta de Libros" {% if request.form.get('consulta')=='Consulta de Libros' %}selected{% endif %}>Consulta de Libros</option>
+                    <option value="Sala de Lectura" {% if request.form.get('consulta')=='Sala de Lectura' %}selected{% endif %}>Sala de Lectura</option>
+                    <option value="Copias e Impresiones" {% if request.form.get('consulta')=='Copias e Impresiones' %}selected{% endif %}>Copias e Impresiones</option>
+                    <option value="Prestamo externo" {% if request.form.get('consulta')=='Prestamo externo' %}selected{% endif %}>Préstamo externo</option>
+                </select>
+
+                <button type="submit" name="generate_report" id="generate-report">Generar Reporte</button>
+            </div>
+        </form>
+    </div>
+
+    <div id="info-box">
+        <a href="{{ url_for('reporte.index') }}" class="generate-report">Generar Reporte</a>
+        <a href="{{ url_for('visitas.index') }}" class="generate-report">Registro de visitas</a>
+        <a href="{{ url_for('users.crud') }}" class="generate-report">Modificar usuarios</a>
+    </div>
+</div>
+
+</body>
+</html>

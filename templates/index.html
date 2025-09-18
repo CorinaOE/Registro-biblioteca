@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Registro de Visitas</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+<style>
+/* pequeños ajustes (copiados de tu PHP y del CRUD) */
+.botones-filtros { margin-bottom: 10px; display:flex; gap:10px; justify-content:center; align-items:center; }
+#users-table { table-layout: fixed; width:100%; word-wrap:break-word; white-space:normal; }
+#users-table th, #users-table td { padding:4px; text-align:left; }
+
+/* Estilos específicos para mostrar la imagen en el header (igual que en el CRUD) */
+#header {
+  padding: 0;
+  margin: 0 0 20px 0;
+  background: none;
+  border-bottom: 3px solid #1E3A8A;
+  box-shadow: 0px 4px 15px rgba(0,0,0,0.2);
+  height: 200px;            /* misma altura que en tu CSS original */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+#header img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: 0;
+}
+
+/* Asegurar layout similar al CRUD */
+#container { display: flex; gap: 16px; }
+#left-sidebar { width: 260px; }
+#content { flex: 1; }
+#info-box { width: 260px; }
+
+/* pequeños ajustes del formulario central */
+#form-box {
+  border: 3px solid #ff9a12;
+  border-radius: 10px;
+  padding: 18px;
+  box-shadow: 0 6px 20px rgba(255,154,18,0.12);
+  background: #fff;
+  max-width: 900px;
+  margin: 0 auto;
+  text-align: center;
+}
+#title { color: #1E3A8A; font-weight: 700; margin-bottom: 8px; }
+.generate-report { display:block; margin:12px 0; padding:12px; border-radius:10px; text-align:center; text-decoration:none; color:#1E3A8A; border:2px solid #1E3A8A; background:#fff; }
+.record { background: #fff; padding:12px; margin-bottom:10px; border-radius:8px; box-shadow: 0 6px 14px rgba(0,0,0,0.06); }
+#mensaje { color: #c33; margin-top: 8px; }
+</style>
+</head>
+<body>
+
+<!-- header con imagen (igual que en CRUD) -->
+<div id="header" aria-hidden="true">
+  <img src="{{ url_for('static', filename='img/logo.png') }}" alt="">
+</div>
+
+<div id="container">
+
+  <!-- left sidebar: últimos 7 registros -->
+  <div id="left-sidebar">
+    {% if registros %}
+      {% for r in registros %}
+        <div class="record">
+          👤 {{ r.nombre }} {{ r.apellido_paterno }} {{ r.apellido_materno }} <br>
+          📅 {{ r.fecha }} {% if r.hora %}⏰ {{ r.hora }}{% endif %} <br>
+          📖 {{ r.consultas }}
+        </div>
+      {% endfor %}
+    {% else %}
+      <div class="record">⚠️ No hay registros recientes.</div>
+    {% endif %}
+  </div>
+
+  <!-- contenido central -->
+  <div id="content">
+    <div id="form-box">
+      <h2 id="title">Registro de Visitas</h2>
+
+      <label for="codigo">Código de Usuario (dejar vacío para externos):</label><br>
+      <input type="number" id="codigo" placeholder="Ingrese código de usuario" style="margin:6px 0;">
+
+      <div style="height:8px;"></div>
+
+      <label for="consulta">Tipo de consulta:</label><br>
+      <select id="consulta" onchange="onConsultaChange()" style="width:70%; padding:10px; border-radius:8px; border:2px solid #ff9a12;">
+          <option value="0" selected>Seleccione recurso</option>
+          <option value="Juego">Juego</option>
+          <option value="Computadora">Computadora</option>
+          <option value="Consulta de Libros">Consulta de Libros</option>
+          <option value="Sala de Lectura">Sala de Lectura</option>
+          <option value="Copias e Impresiones">Copias e Impresiones</option>
+          <option value="Prestamo externo">Prestamo externo</option>
+      </select>
+
+      <div id="nombre-externo-wrap" style="display:none; margin-top:8px;">
+          <label for="nombre_externo">Nombre del visitante externo:</label><br>
+          <input type="text" id="nombre_externo" placeholder="Nombre completo" style="width:70%; padding:8px;">
+      </div>
+
+      <div id="sexo-externo-wrap" style="display:none; margin-top:8px;">
+          <label for="sexo_externo">Sexo del visitante externo:</label><br>
+          <select id="sexo_externo" style="width:70%; padding:8px;">
+              <option value="">Seleccione</option>
+              <option value="m">m</option>
+              <option value="f">f</option>
+          </select>
+      </div>
+
+      <div style="margin-top:12px;">
+        <button id="btn-registrar" type="button" style="padding:8px 12px; border-radius:8px;">Registrar</button>
+      </div>
+
+      <div id="mensaje"></div>
+    </div>
+
+    <div style="height:20px;"></div>
+
+    <div style="border-top:3px solid #ff9a12; padding-top:8px; text-align:center;">
+      © Biblioteca
+    </div>
+  </div>
+
+  <!-- info box / acciones -->
+  <div id="info-box">
+    <a class="generate-report" href="{{ url_for('visitas.index') }}">Registro de visitas</a>
+    <a class="generate-report" href="{{ url_for('reporte.index') }}">Generar Reporte</a>
+    <a class="generate-report" href="{{ url_for('users.crud') }}">Modificar usuarios</a>
+  </div>
+
+</div>
+
+<script>
+function onConsultaChange() {
+    const consulta = document.getElementById("consulta").value;
+    const nombreExternoWrap = document.getElementById("nombre-externo-wrap");
+    const sexoExternoWrap = document.getElementById("sexo-externo-wrap");
+    const codigoInput = document.getElementById("codigo");
+    if (consulta === "Prestamo externo" || consulta === "Préstamo externo") {
+        nombreExternoWrap.style.display = "block";
+        sexoExternoWrap.style.display = "block";
+        codigoInput.required = false;
+    } else {
+        nombreExternoWrap.style.display = "none";
+        sexoExternoWrap.style.display = "none";
+        codigoInput.required = true;
+    }
+}
+
+function makeRecordHtml(obj) {
+    const nombre = obj.usuario || obj.nombre || "";
+    const fecha = obj.fecha || "";
+    const hora = obj.hora || "";
+    const consulta = obj.consulta || obj.consultas || "";
+    return `<div class="record">👤 ${nombre} <br> 📅 ${fecha} ${hora?('⏰ ' + hora):''} <br> 📖 ${consulta}</div>`;
+}
+
+async function registrarVisita() {
+    const codigo = document.getElementById("codigo").value.trim();
+    const consulta = document.getElementById("consulta").value;
+    const mensajeDiv = document.getElementById("mensaje");
+
+    // validaciones
+    if (consulta === "Prestamo externo" || consulta === "Préstamo externo") {
+        const nombre_externo = document.getElementById("nombre_externo").value.trim();
+        const sexo_externo = document.getElementById("sexo_externo").value;
+        if (!nombre_externo) { mensajeDiv.innerText = "⚠️ Ingresa el nombre del visitante externo."; return; }
+        if (!sexo_externo) { mensajeDiv.innerText = "⚠️ Selecciona el sexo del visitante externo."; return; }
+    } else {
+        if (!codigo) { mensajeDiv.innerText = "⚠️ Ingrese un código de usuario."; return; }
+    }
+
+    mensajeDiv.innerText = "Registrando...";
+    try {
+        const fechaHora = new Date();
+        const horaISO = fechaHora.toLocaleTimeString('es-ES', { hour12: false });
+        const formData = new FormData();
+        formData.append("hora", horaISO);
+        formData.append("consulta", consulta);
+
+        if (consulta === "Prestamo externo" || consulta === "Préstamo externo") {
+            formData.append("nombre_externo", document.getElementById("nombre_externo").value.trim());
+            formData.append("sexo_externo", document.getElementById("sexo_externo").value);
+        } else {
+            formData.append("codigo", codigo);
+        }
+
+        const resp = await fetch("{{ url_for('visitas.api_registrar') }}", {
+            method: "POST",
+            body: formData,
+            headers: { "X-Requested-With": "XMLHttpRequest" }
+        });
+
+        const data = await resp.json();
+
+        if (!resp.ok) {
+            mensajeDiv.innerText = data.mensaje || ("Error: " + (data.error || resp.status));
+            return;
+        }
+
+        // success
+        mensajeDiv.style.color = "green";
+        mensajeDiv.innerText = data.mensaje || "Registro OK";
+
+        // actualizar lista izquierda (insertar al inicio)
+        const left = document.getElementById("left-sidebar");
+        const newHtml = makeRecordHtml(data);
+        left.insertAdjacentHTML('afterbegin', newHtml);
+
+        // mantener sólo 7 registros visibles
+        const recs = left.querySelectorAll('.record');
+        if (recs.length > 7) recs[recs.length - 1].remove();
+
+        // limpiar formulario
+        document.getElementById("codigo").value = "";
+        document.getElementById("consulta").value = "0";
+        document.getElementById("nombre_externo").value = "";
+        document.getElementById("sexo_externo").value = "";
+
+        onConsultaChange();
+    } catch (err) {
+        console.error(err);
+        mensajeDiv.style.color = "#c33";
+        mensajeDiv.innerText = "❌ Error al conectar con el servidor.";
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    onConsultaChange();
+    document.getElementById("btn-registrar").addEventListener('click', registrarVisita);
+});
+</script>
+
+</body>
+</html>

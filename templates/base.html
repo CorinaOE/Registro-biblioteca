@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1"> 
+    <title>Biblioteca Flask</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <!-- Estilos específicos mínimos para el header-banner -->
+    <style>
+      /* Header como banner: la imagen ocupa todo el ancho y una altura fija/responsive */
+      #header {
+        width: 100%;
+        height: 160px; /* ajusta la altura según tu diseño (p.ej. 120px, 200px) */
+        background-image: url('{{ url_for("static", filename="img/logo.jpg") }}');
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        border-bottom: 4px solid #203a86; /* conserva el estilo tipo marco inferior si quieres */
+        box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+      }
+
+      /* Si en pantallas pequeñas quieres menos altura */
+      @media (max-width: 768px) {
+        #header { height: 110px; }
+      }
+
+      /* Mantener disposición general sin texto en header */
+      #title { display: none; }
+
+      /* Asegurar que el resto de layout no se rompa */
+      #container { display: flex; gap: 16px; }
+      #left-sidebar { width: 260px; }
+      main#content { flex: 1; }
+      aside#info-box { width: 260px; }
+    </style>
+</head>
+<body>
+    <div id="container">
+        <!-- left-sidebar sigue disponible como bloque para listas/registro -->
+        <div id="left-sidebar">
+            {% block left_sidebar %}{% endblock %}
+        </div>
+
+        <main id="content">
+            <!-- HEADER: queda limpio, solo el banner (imagen de header.jpg) -->
+            <header id="header" role="banner" aria-label="Header Biblioteca"></header>
+
+            <section id="form-container">
+                {% block content %}{% endblock %}
+            </section>
+
+            <footer id="footer">
+                &copy; Biblioteca
+            </footer>
+        </main>
+
+        <aside id="info-box">
+            {% block info_box %}
+            <!-- botones por defecto (opcional) -->
+            <a class="generate-report" href="{{ url_for('visitas.index') }}">Registro de visitas</a>
+            <a class="generate-report" href="{{ url_for('reporte.index') }}">Generar Reporte</a>
+            <a class="generate-report" href="{{ url_for('users.crud') }}">Modificar usuarios</a>
+            {% endblock %}
+        </aside>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
